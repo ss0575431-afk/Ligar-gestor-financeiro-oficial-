@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow Pro | Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+        .transaction-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .transaction-item:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        #history-list::-webkit-scrollbar { width: 4px; }
+        #history-list::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 min-h-screen">
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        
+        <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-6">
+            <div>
+                <h1 class="text-3xl font-extrabold text-indigo-600 tracking-tight">Finance<span class="text-slate-900">Flow</span></h1>
+                <p id="current-date" class="text-slate-500 font-medium"></p>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-white p-3 px-5 rounded-2xl shadow-sm border border-blue-100">
+                <div class="hidden sm:block">
+                    <p class="text-[10px] font-black text-blue-500 uppercase tracking-widest">Apoie o Projeto</p>
+                    <p class="text-xs text-slate-500">Ajude-nos a crescer</p>
+                </div>
+                <a href="https://mpago.la/2hu7TSV" target="_blank" class="bg-blue-600 text-white text-xs font-bold py-2.5 px-6 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-100 active:scale-95">
+                    APOIAR VIA MERCADO PAGO
+                </a>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl text-white md:col-span-1 flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <span class="text-slate-400 text-xs font-bold uppercase tracking-[0.2em]">Saldo Total</span>
+                    <h2 id="balance" class="text-4xl font-black mt-3 tracking-tighter">R$ 0,00</h2>
+                </div>
+                <div class="absolute -right-8 -bottom-8 w-32 h-32 bg-indigo-600 rounded-full blur-3xl opacity-40"></div>
+            </div>
+
+            <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="bg-emerald-100 p-4 rounded-2xl text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">Entradas</p>
+                        <p id="income" class="text-2xl font-bold text-emerald-500 tracking-tight">R$ 0,00</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="bg-rose-100 p-4 rounded-2xl text-rose-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M19 14l-7 7m0 0l-7-7m7-7v18" /></svg>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 text-[10px] font-black uppercase tracking-widest">Saídas</p>
+                        <p id="expense" class="text-2xl font-bold text-rose-500 tracking-tight">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            
+            <div class="lg:col-span-5">
+                <div class="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm sticky top-8">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2">Registrar Valor</h3>
+                    <form id="transaction-form" class="space-y-4">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">O que é?</label>
+                            <input type="text" id="desc" placeholder="Ex: Venda, Aluguel, Almoço" class="w-full mt-1 p-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium" required>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Valor do lançamento</label>
+                            <input type="number" id="amount" step="0.01" placeholder="Ex: 100 ou -50" class="w-full mt-1 p-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:border-indigo-500 focus:bg-white outline-none transition-all font-medium" required>
+                            <span class="text-[9px] text-slate-400 mt-2 block italic">* Valores negativos para gastos.</span>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-5 rounded-2xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-[0.98]">
+                            Adicionar ao Caixa
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold">Histórico Geral</h3>
+                    <button onclick="clearHistory()" class="text-xs font-bold text-rose-400 hover:text-rose-600 transition">Apagar Histórico</button>
+                </div>
+
+                <div id="history-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                    </div>
+
+                <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 bg-white rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                    <p class="text-slate-400 text-sm font-medium">Aguardando transações...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Seletores de Elementos
+        const balanceEl = document.getElementById('balance');
+        const incomeEl = document.getElementById('income');
+        const expenseEl = document.getElementById('expense');
+        const form = document.getElementById('transaction-form');
+        const list = document.getElementById('history-list');
+        const emptyState = document.getElementById('empty-state');
+
+        // Banco de Dados Local
+        let transactions = JSON.parse(localStorage.getItem('finance_flow_db_v3')) || [];
+
+        const updateData = () => {
+            localStorage.setItem('finance_flow_db_v3', JSON.stringify(transactions));
+            renderAll();
+        };
+
+        const formatCurrency = (val) => {
+            return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        // Lógica de Cálculo e Interface
+        const renderAll = () => {
+            // 1. Atualizar Dashboard
+            const amounts = transactions.map(t => t.amount);
+            const total = amounts.reduce((acc, v) => acc + v, 0);
+            const income = amounts.filter(v => v > 0).reduce((acc, v) => acc + v, 0);
+            const expense = Math.abs(amounts.filter(v => v < 0).reduce((acc, v) => acc + v, 0));
+
+            balanceEl.innerText = formatCurrency(total);
+            incomeEl.innerText = formatCurrency(income);
+            expenseEl.innerText = formatCurrency(expense);
+
+            // 2. Renderizar Histórico
+            list.innerHTML = '';
+            emptyState.style.display = transactions.length === 0 ? 'flex' : 'none';
+
+            transactions.slice().reverse().forEach(t => {
+                const isIncome = t.amount > 0;
+                const div = document.createElement('div');
+                div.className = `transaction-item bg-white p-5 rounded-3xl border border-slate-100 flex justify-between items-center`;
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold ${isIncome ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                            ${isIncome ? '↑' : '↓'}
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${t.desc}</p>
+                            <p class="text-[9px] font-black text-slate-300 uppercase tracking-widest">${t.date}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-black ${isIncome ? 'text-emerald-500' : 'text-rose-500'}">
+                            ${isIncome ? '+' : ''}${formatCurrency(t.amount)}
+                        </span>
+                        <button onclick="removeItem(${t.id})" class="text-slate-200 hover:text-rose-500 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        };
+
+        // Adicionar Nova Transação
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const desc = document.getElementById('desc').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            const newT = {
+                id: Date.now(),
+                desc,
+                amount,
+                date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+            };
+
+            transactions.push(newT);
+            updateData();
+            form.reset();
+            document.getElementById('desc').focus();
+        });
+
+        // Funções de Gerenciamento
+        window.removeItem = (id) => {
+            transactions = transactions.filter(t => t.id !== id);
+            updateData();
+        };
+
+        window.clearHistory = () => {
+            if(confirm("Deseja apagar todos os dados do seu financeiro?")) {
+                transactions = [];
+                updateData();
+            }
+        };
+
+        // Data Atual no Header
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+        // Inicialização
+        renderAll();
+    </script>
+</body>
+</html>
